@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Progress Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+  <div class="bg-white rounded-2xl shadow-lg p-6 w-full max-w-md">
+    <h1 class="text-2xl font-bold mb-4 text-center">Progress Tracker</h1>
+
+    <!-- Points Section -->
+    <div class="mb-6">
+      <h2 class="font-semibold mb-2">Points (Goal: 50,000)</h2>
+      <input id="pointsInput" type="number" placeholder="Enter points" class="w-full p-2 border rounded-lg mb-2" />
+      <button onclick="addPoints()" class="w-full bg-blue-500 text-white p-2 rounded-lg">Add Points</button>
+      <div class="mt-3">
+        <div class="flex justify-between text-sm">
+          <span id="pointsDisplay">0</span>
+          <span id="pointsPercent">0%</span>
+        </div>
+        <div class="w-full bg-gray-200 rounded-full h-3 mt-1">
+          <div id="pointsBar" class="bg-blue-500 h-3 rounded-full" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cases Section -->
+    <div>
+      <h2 class="font-semibold mb-2">Cases (Goal: 40)</h2>
+      <input id="casesInput" type="number" placeholder="Enter cases" class="w-full p-2 border rounded-lg mb-2" />
+      <button onclick="addCases()" class="w-full bg-green-500 text-white p-2 rounded-lg">Add Cases</button>
+      <div class="mt-3">
+        <div class="flex justify-between text-sm">
+          <span id="casesDisplay">0</span>
+          <span id="casesPercent">0%</span>
+        </div>
+        <div class="w-full bg-gray-200 rounded-full h-3 mt-1">
+          <div id="casesBar" class="bg-green-500 h-3 rounded-full" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reset Button -->
+    <button onclick="resetData()" class="mt-6 w-full bg-red-500 text-white p-2 rounded-lg">Reset Progress</button>
+  </div>
+
+  <script>
+    let totalPoints = 0;
+    let totalCases = 0;
+
+    // Load saved data
+    function loadData() {
+      const savedPoints = localStorage.getItem('totalPoints');
+      const savedCases = localStorage.getItem('totalCases');
+
+      if (savedPoints !== null) totalPoints = parseInt(savedPoints);
+      if (savedCases !== null) totalCases = parseInt(savedCases);
+
+      updatePoints();
+      updateCases();
+    }
+
+    // Save data
+    function saveData() {
+      localStorage.setItem('totalPoints', totalPoints);
+      localStorage.setItem('totalCases', totalCases);
+    }
+
+    function addPoints() {
+      const input = document.getElementById('pointsInput');
+      const value = parseInt(input.value) || 0;
+      totalPoints += value;
+      input.value = '';
+      updatePoints();
+      saveData();
+    }
+
+    function addCases() {
+      const input = document.getElementById('casesInput');
+      const value = parseInt(input.value) || 0;
+      totalCases += value;
+      input.value = '';
+      updateCases();
+      saveData();
+    }
+
+    function updatePoints() {
+      const percent = Math.min((totalPoints / 50000) * 100, 100);
+      document.getElementById('pointsDisplay').innerText = totalPoints;
+      document.getElementById('pointsPercent').innerText = percent.toFixed(1) + '%';
+      document.getElementById('pointsBar').style.width = percent + '%';
+    }
+
+    function updateCases() {
+      const percent = Math.min((totalCases / 40) * 100, 100);
+      document.getElementById('casesDisplay').innerText = totalCases;
+      document.getElementById('casesPercent').innerText = percent.toFixed(1) + '%';
+      document.getElementById('casesBar').style.width = percent + '%';
+    }
+
+    function resetData() {
+      if (confirm('Are you sure you want to reset all progress?')) {
+        totalPoints = 0;
+        totalCases = 0;
+        saveData();
+        updatePoints();
+        updateCases();
+      }
+    }
+
+    // Initialize on load
+    window.onload = loadData;
+  </script>
+</body>
+</html>
